@@ -614,7 +614,7 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 
 <script>
 /* automatsko ažuriranje: ako na serveru postoji novija verzija, stranica se sama učita ponovo */
-const VERZIJA = '2026-11-28.71';
+const VERZIJA = '2026-11-28.72';
 async function proveriVerziju() {
   try {
     const odg = await fetch('verzija.json?t=' + Date.now(), { cache: 'no-store' });
@@ -1140,7 +1140,7 @@ function pocetna() {
 const DIZ_TEME = {
   elegantno: { n: 'Cormorant Garamond', nw: 600, t: 'Jost', tw: 500, r: 8, kurziv: true, motiv: 'luk',
     p: [['#4B2C3F', '#F4EDE4', '#D9B98B'], ['#F4EDE4', '#4B2C3F', '#B5838D'], ['#B5838D', '#FFF8F2', '#4B2C3F'], ['#2A1822', '#F4EDE4', '#D9B98B'], ['#E9DCCB', '#4B2C3F', '#9A6B4F']] },
-  toplo: { n: 'Fraunces', nw: 600, t: 'Bricolage Grotesque', tw: 500, r: 36, motiv: 'mrlje',
+  toplo: { n: 'Literata', nw: 600, t: 'Bricolage Grotesque', tw: 500, r: 36, motiv: 'mrlje',
     p: [['#F6EBDD', '#4A2F22', '#C77B4A'], ['#6B4632', '#FFF4E6', '#E2B16E'], ['#E2B16E', '#3E281C', '#8A8C4F'], ['#8A8C4F', '#FFF8EC', '#F2D3A0'], ['#E9B4A0', '#3E281C', '#6B4632']] },
   vedro: { n: 'Lilita One', nw: 400, t: 'Rubik', tw: 500, r: 48, motiv: 'konfete',
     p: [['#FBF6E9', '#2E3A16', '#F08A73'], ['#5F7033', '#FFFFFF', '#F5C542'], ['#8EC5E8', '#173048', '#F08A73'], ['#F5C542', '#2E3A16', '#5F7033'], ['#F08A73', '#FFFFFF', '#FBF6E9']] },
@@ -1243,9 +1243,9 @@ function dizStrana(stilId, vrsta, d, naziv, info, kl) {
   const istakni = t => { const rec = String(t || '').trim().split(/\s+/); const kraj = rec.length > 2 ? rec.splice(-Math.ceil(rec.length / 3)).join(' ') : ''; return esc(rec.join(' ')) + (kraj ? ` <span class="kurz">${esc(kraj)}</span>` : ''); };
   if (vrsta === 'naslovni' && d.poruka) {
     if (lay(2) === 0) {
-      telo = `${vrh('')}<div class="sr"><div class="ime">${esc(d.ime || 'Milica')}</div><div class="ona" style="font-size:${vel(d.poruka, [[50, 52], [90, 46], [999, 40]])}px">${esc(d.poruka)}</div><div class="mi" style="font-size:${vel(d.naslov, [[24, 84], [40, 72], [60, 62], [999, 54]])}px">${esc(d.naslov)}${d.dodatak ? `<small>${esc(d.dodatak)}</small>` : ''}</div></div>${dno}`;
+      telo = `${vrh('')}<div class="sr"><div class="ona" style="font-size:${vel(d.poruka, [[50, 52], [90, 46], [999, 40]])}px">${esc(d.poruka)}</div><div class="mi" style="font-size:${vel(d.naslov, [[24, 84], [40, 72], [60, 62], [999, 54]])}px">${esc(d.naslov)}${d.dodatak ? `<small>${esc(d.dodatak)}</small>` : ''}</div></div>${dno}`;
     } else {
-      telo = `${vrh('')}<div class="sr" style="justify-content:flex-start"><div class="navod">“</div><div class="veliki" style="font-size:${vel(d.poruka, [[40, 92], [70, 78], [999, 64]])}px;${T.kurziv ? 'font-style:italic;' : ''}text-transform:none">${esc(d.poruka)}</div><div class="citat-ime">— ${esc(d.ime || 'Milica')}</div><div class="mi" style="align-self:flex-start;margin-top:0;font-size:${vel(d.naslov, [[24, 76], [40, 66], [999, 54]])}px">${esc(d.naslov)}</div></div>${dno}`;
+      telo = `${vrh('')}<div class="sr" style="justify-content:flex-start"><div class="navod">“</div><div class="veliki" style="font-size:${vel(d.poruka, [[40, 92], [70, 78], [999, 64]])}px;${T.kurziv ? 'font-style:italic;' : ''}text-transform:none">${esc(d.poruka)}</div><div class="citat-ime"></div><div class="mi" style="align-self:flex-start;margin-top:0;font-size:${vel(d.naslov, [[24, 76], [40, 66], [999, 54]])}px">${esc(d.naslov)}</div></div>${dno}`;
     }
   } else if (vrsta === 'naslovni') {
     const v = lay(4);
@@ -1273,7 +1273,7 @@ const STILOVI = [
     primer: 'Vaše vreme kod nas ne merimo minutima, nego rezultatom.\nZakažite termin porukom u DM.',
     ideje: ['Šta se dešava tokom jednog termina, korak po korak', 'Detalj izbliza i priča iza tog rada', 'Pitanje klijentkinje i stručan odgovor', 'Kako da rezultat traje duže kod kuće', 'Atmosfera salona: mesto gde se odmara', 'Tretman meseca i kome najviše odgovara'] },
   { id: 'toplo', ime: 'Toplo', opis: 'Prisno, kao razgovor uz kafu. Za salone u kojima se klijenti znaju po imenu.',
-    b: '#6B4632', a: '#E2B16E', n: 'Fraunces', nw: 600, t: 'Bricolage Grotesque', tw: 500, r: 28,
+    b: '#6B4632', a: '#E2B16E', n: 'Literata', nw: 600, t: 'Bricolage Grotesque', tw: 500, r: 28,
     primer: 'Danas je kod nas mirisalo na kafu i sveže feniranu kosu ☕\nSvratite, ima mesta i za vas.',
     ideje: ['Jedan dan u salonu, od jutarnje kafe do poslednjeg termina', 'Najčešće pitanje ove nedelje i naš odgovor', 'Zašto volimo baš ovu uslugu', 'Mali savet koji možete da probate već večeras', 'Hvala klijentima: šta nam znači kad se vraćate', 'Slobodni termini ove nedelje'] },
   { id: 'vedro', ime: 'Vedro', opis: 'Razigrano i prijateljski, sa malo humora. Objave koje ljudi komentarišu.',
