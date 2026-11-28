@@ -614,7 +614,7 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 
 <script>
 /* automatsko ažuriranje: ako na serveru postoji novija verzija, stranica se sama učita ponovo */
-const VERZIJA = '2026-11-28.70';
+const VERZIJA = '2026-11-28.71';
 async function proveriVerziju() {
   try {
     const odg = await fetch('verzija.json?t=' + Date.now(), { cache: 'no-store' });
@@ -626,7 +626,7 @@ async function proveriVerziju() {
   } catch (e) {}
 }
 proveriVerziju();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) proveriVerziju(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { proveriVerziju(); if (podaci && (tab === 'objave' || tab === 'plan')) { mrezaKes.vreme = 0; ucitajMrezu(); } } });
 const API = 'https://miroslavmiki.app.n8n.cloud/webhook/blade-app-api';
 const tg = window.Telegram && window.Telegram.WebApp;
 const uTelegramu = !!(tg && tg.initData);
@@ -1477,7 +1477,7 @@ function planLista() {
 
 async function ucitajMrezu() {
   const kod = podaci.salon.kod;
-  if (!pravo() || (mrezaKes.kod === kod && Date.now() - mrezaKes.vreme < 15 * 60 * 1000)) return;
+  if (!pravo() || (mrezaKes.kod === kod && Date.now() - mrezaKes.vreme < 2 * 60 * 1000)) return;
   mrezaKes = { kod, vreme: Date.now(), lista: mrezaKes.kod === kod ? mrezaKes.lista : null };
   try {
     const odg = await fetch(API, { method: 'POST', body: new URLSearchParams({ ...prijava(), kod, deo: 'mreza' }) });
@@ -1486,12 +1486,28 @@ async function ucitajMrezu() {
     if (!podaci || podaci.salon.kod !== kod) return;
     mrezaKes.lista = j.mediji || [];
     if (tab === 'plan' && planPogled === 'mreza') planMreza();
+    if (tab === 'objave' && !document.getElementById('panel')?.classList.contains('otvoren')) objave();
   } catch (e) { mrezaKes.vreme = 0; }
+}
+/* Instagram uživo: lista je učitana (može biti i prazna ako je sve arhivirano) */
+const mrezaUzivo = () => !!(podaci && mrezaKes.kod === podaci.salon.kod && Array.isArray(mrezaKes.lista));
+/* naše objavljene objave koje su i dalje vidljive na Instagramu */
+function naProfilu() {
+  const o = podaci.objavljeno || [];
+  if (!mrezaUzivo()) return o;
+  const L = mrezaKes.lista;
+  const linkovi = new Set(L.map(m => String(m.link || '').replace(/\/$/, '')));
+  const vremena = L.map(m => new Date(m.vreme).getTime()).filter(Boolean);
+  return o.filter(x => {
+    if (x.link) return linkovi.has(String(x.link).replace(/\/$/, ''));
+    const t = new Date(x.datum).getTime();
+    return vremena.some(v => Math.abs(v - t) < 20 * 60 * 1000);
+  });
 }
 function planMreza() {
   ucitajMrezu();
   const buduce = (podaci.plan || []).filter(t => t.objava).slice().reverse();
-  const saInstagrama = mrezaKes.kod === podaci.salon.kod && mrezaKes.lista && mrezaKes.lista.length;
+  const saInstagrama = mrezaUzivo();
   const objavljene = saInstagrama ? mrezaKes.lista : (podaci.objavljeno || []);
   const kratko = t => { const d = datumTermina(t); return d ? DANI_K[(d.getDay() + 6) % 7] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.' : t.sat; };
   const pl = buduce.map(t => `<button class="buduca" data-id="${t.objava.id}" data-izvor="plan" aria-label="Zakazano ${esc(t.dan)} u ${esc(t.sat)}">${t.objava.slika ? `<img ${sl_atr(t.objava.slika, 400)} alt="" loading="lazy">` : '<span class="bez-slike">🎬</span>'}<span class="kad">${esc(kratko(t))}</span>${t.objava.slika_broj > 1 ? '<span class="vise" aria-hidden="true">❐</span>' : (t.objava.tip === 'reel' ? '<span class="vise" aria-hidden="true">▶</span>' : '')}</button>`).join('');
@@ -1604,7 +1620,9 @@ function preIPosle(terminZa) {
 }
 
 function objave() {
-  const o = podaci.objavljeno || [], b = podaci.brojke || {}, s = podaci.salon || {};
+  ucitajMrezu();
+  const o = naProfilu(), b = podaci.brojke || {}, s = podaci.salon || {};
+  const skriveno = (podaci.objavljeno || []).length - o.length;
   const limit = s.limit || Math.max(b.objavljeno || 0, 8);
   ekran(`<h1>Objavljeno</h1>
     <section class="mesec" aria-label="Ovog meseca" style="margin-top:14px">
@@ -1613,7 +1631,8 @@ function objave() {
     </section>
     <p class="pod" style="margin-top:18px">${o.length ? 'Poslednje objave na vašem profilu (' + o.length + ').' : ''}</p>
     ${o.length ? `<div class="mreza" style="margin-top:16px">${o.map(x => `<button data-id="${x.id}" data-izvor="objavljeno" aria-label="${esc(prvaRecenica(x.caption))}">${x.slika ? `<img ${sl_atr(x.slika, 400)} alt="" loading="lazy">` : '<span style="display:grid;place-items:center;height:100%;font-size:28px">🎬</span>'}${x.slika_broj > 1 ? `<span class="oznaka">${x.slika_broj} slike</span>` : (x.tip === 'reel' ? '<span class="oznaka">Reels</span>' : '')}</button>`).join('')}</div>`
-      : '<div class="prazno"><p>Ovde će se pojaviti vaše objave čim prva izađe.</p></div>'}`);
+      : `<div class="prazno"><p>${skriveno ? 'Trenutno nema objava na vašem Instagram profilu.' : 'Ovde će se pojaviti vaše objave čim prva izađe.'}</p></div>`}
+    ${skriveno ? `<p class="post-napomena" style="margin-top:12px">${skriveno === 1 ? '1 objavu ste arhivirali ili obrisali' : skriveno + ' ' + objava(skriveno) + ' ste arhivirali ili obrisali'} na Instagramu, pa ${skriveno === 1 ? 'je' : 'ih'} ne prikazujemo. Brojač za ovaj mesec ostaje isti.</p>` : ''}`);
   vezi('objavljeno');
 }
 
