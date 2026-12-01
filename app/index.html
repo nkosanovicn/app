@@ -614,7 +614,7 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 
 <script>
 /* automatsko ažuriranje: ako na serveru postoji novija verzija, stranica se sama učita ponovo */
-const VERZIJA = '2026-11-28.75';
+const VERZIJA = '2026-12-01.76';
 async function proveriVerziju() {
   try {
     const odg = await fetch('verzija.json?t=' + Date.now(), { cache: 'no-store' });
@@ -1016,7 +1016,7 @@ function saloniEkran() {
   if (!saloniLista) return ekran(`<h1>Saloni</h1><p class="pod">Učitavam salone…</p><div class="ucitavanje"><div class="kost" style="height:150px;margin-top:22px"></div><div class="kost" style="height:150px;margin-top:14px"></div></div>`);
   const sad = podaci.salon.kod;
   ekran(`<h1>Saloni</h1><p class="pod">Izaberite salon za koji radite. Brojke su za ovaj mesec.</p>
-  <button class="dugme dodaj-salon" id="dodajSalon">+ Novi salon</button>
+  <button class="dugme dodaj-salon" id="dodajSalon">+ Novi klijent</button>
   <div class="saloni">${saloniLista.map(s => {
     const b = s.brojke, l = s.limiti || {};
     const napomene = [s.paket ? 'Paket ' + esc(s.paket) : '', kadaPre(s.poslednje), !s.povezan ? '<span class="upozorenje">Telegram nije povezan</span>' : '', b.greske ? `<span class="upozorenje">${b.greske} ${b.greske === 1 ? 'greška' : 'greške'} pri objavi</span>` : ''].filter(Boolean).join('. ');
@@ -1029,7 +1029,7 @@ function saloniEkran() {
       </div>
       <div class="salon-radnje"><button class="cip" data-radnja="objava" data-kod="${esc(s.kod)}">Nova objava</button><button class="cip" data-radnja="story" data-kod="${esc(s.kod)}">Story</button></div>
     </article>`; }).join('')}</div>`);
-  document.getElementById('dodajSalon').onclick = () => { haptika(); noviSalon(); };
+  document.getElementById('dodajSalon').onclick = () => { haptika(); location.href = '/onboarding/'; };
   document.querySelectorAll('[data-otvori]').forEach(d => d.onclick = () => { haptika(); izaberiSalon(d.dataset.otvori); });
   document.querySelectorAll('[data-radnja]').forEach(d => d.onclick = () => { haptika(); izaberiSalon(d.dataset.kod, d.dataset.radnja === 'objava' ? novaObjava : noviStory); });
 }
