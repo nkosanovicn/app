@@ -614,7 +614,7 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 
 <script>
 /* automatsko ažuriranje: ako na serveru postoji novija verzija, stranica se sama učita ponovo */
-const VERZIJA = '2026-12-01.76';
+const VERZIJA = '2026-12-02.77';
 async function proveriVerziju() {
   try {
     const odg = await fetch('verzija.json?t=' + Date.now(), { cache: 'no-store' });
@@ -2237,7 +2237,7 @@ async function kreniPrijavu(e) {
 function ekranCekanja(p) {
   ekran(`<div class="prijava">${ZNAK}
     <h1>Potvrdite u Telegramu</h1>
-    <ol class="koraci"><li><span>Otvorite Telegram dugmetom ispod.</span></li><li><span>U chatu sa Razvitak botom pritisnite <strong>Start</strong>.</span></li><li><span>Vratite se ovde. Razvitak se otvara sam.</span></li></ol>
+    <ol class="koraci"><li><span>Otvorite Telegram dugmetom ispod.</span></li><li><span>U chatu sa Razvitak botom pritisnite <strong>Start</strong>, pa <strong>Da, to sam ja</strong>.</span></li><li><span>Vratite se ovde. Razvitak se otvara sam.</span></li></ol>
     <a class="dugme" href="${esc(p.link)}" target="_blank" rel="noopener" id="otvoriTg">Otvori Telegram</a>
     <div class="cekam" id="cekam"><i></i><span>Čekam potvrdu iz Telegrama…</span></div>
     <button class="tekst-dugme" id="odustani" style="display:block;margin:14px auto 0">Odustani</button>
