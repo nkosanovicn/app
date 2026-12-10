@@ -614,7 +614,7 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 
 <script>
 /* automatsko ažuriranje: ako na serveru postoji novija verzija, stranica se sama učita ponovo */
-const VERZIJA = '2026-12-02.77';
+const VERZIJA = '2026-12-10.78';
 async function proveriVerziju() {
   try {
     const odg = await fetch('verzija.json?t=' + Date.now(), { cache: 'no-store' });
@@ -2735,6 +2735,60 @@ const PRIMER = {
 
 /* demo: fast food (piletina) — ?demo=hrana */
 const FOTO_H = { burger: 'https://i.ibb.co/zhGh0cLG/hf-20261119-123832-97ff9d71-0996-440b-addd-9fbb154e3580.jpg', tenders: 'https://i.ibb.co/j9t5Hzvc/hf-20261119-123831-dfb65c7e-ec3f-4456-bd4e-acdd4be72555.jpg', krilca: 'https://i.ibb.co/dww8gx10/hf-20261119-123833-4aa1eabe-8190-49fb-a523-a213bc91f3e4.jpg', wrap: 'https://i.ibb.co/r2MWgwvr/hf-20261119-123833-3b635c87-5712-448e-ad2b-36fecff72c08.jpg', meni: 'https://i.ibb.co/mrFWjgBd/hf-20261119-123831-e782f66a-8982-4a61-97aa-cdeb3aa9f437.jpg', friteza: 'https://i.ibb.co/DnQMcfb/hf-20261119-123831-77c24783-1191-4fc8-b5a8-d3a65a4b70a0.jpg', lokal: 'https://i.ibb.co/8LBr9nqZ/hf-20261119-123831-1c4076d7-6a28-4211-8758-5998ba72122c.jpg', dostava: 'https://i.ibb.co/Jw3tJsxr/hf-20261119-123831-fdc5f588-3111-4f07-a740-7fa9cd33afc6.jpg' };
+/* demo: umesto foldera na računaru nudimo slike iz primera (samo dok nije prijavljen) */
+const DEMO_GAL_NAZIVI = { balayage: 'Balayage', fen: 'Feniranje', folije: 'Folije', bob: 'Bob frizura', salon: 'Salon', keratin: 'Keratin', pundja: 'Punđa', kovrdze: 'Kovrdže', sisanje: 'Šišanje', prepre: 'Pre i posle', burger: 'Burger', tenders: 'Tenders', krilca: 'Krilca', wrap: 'Wrap', meni: 'Meni', friteza: 'Friteza', lokal: 'Lokal', dostava: 'Dostava' };
+async function demoUFajl(u, ime) {
+  const izvori = [u, 'https://wsrv.nl/?url=' + encodeURIComponent(u.replace(/^https?:\/\//, '')) + '&w=1440&output=jpg'];
+  for (const x of izvori) {
+    try { const r = await fetch(x, { mode: 'cors' }); if (!r.ok) continue; const b = await r.blob(); if (!b.size) continue; return new File([b], ime + '.jpg', { type: b.type || 'image/jpeg' }); } catch (e) {}
+  }
+  throw new Error('Slika iz primera nije učitana. Proverite internet i pokušajte ponovo.');
+}
+function demoGalerija(ulaz) {
+  const prihvata = (ulaz.getAttribute('accept') || '');
+  const slikeMogu = !prihvata || /image/.test(prihvata);
+  const vise = ulaz.multiple;
+  const foto = jeHrana() ? FOTO_H : FOTO;
+  const stari = document.getElementById('demoGal'); if (stari) stari.remove();
+  const o = document.createElement('div'); o.id = 'demoGal';
+  o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(20,22,14,.45);display:flex;align-items:flex-end;justify-content:center';
+  const kartice = Object.entries(foto).map(([k, u]) => `<button type="button" data-k="${k}" style="position:relative;border:0;padding:0;background:#eee;border-radius:12px;overflow:hidden;aspect-ratio:1;cursor:pointer;outline-offset:2px"><img src="${u}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"><span style="position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;font:600 11px/1.2 inherit;color:#fff;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.6));text-align:left">${esc(DEMO_GAL_NAZIVI[k] || k)}</span><i style="position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);display:grid;place-items:center;font:700 12px/1 inherit;color:#fff;font-style:normal"></i></button>`).join('');
+  o.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Izaberite sliku iz primera" style="background:var(--povrsina,#fff);color:inherit;width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.2)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px"><b style="font-size:17px">${slikeMogu ? (vise ? 'Izaberite slike' : 'Izaberite sliku') : 'Video u primeru'}</b><button type="button" id="demoGalX" aria-label="Zatvori" style="border:0;background:rgba(0,0,0,.06);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;color:inherit">×</button></div>
+    <p style="margin:0 0 14px;font-size:13.5px;opacity:.7">${slikeMogu ? 'Ovo su slike iz primera. U pravoj aplikaciji birate iz galerije telefona.' : 'U primeru nema videa. Probajte da napravite objavu sa slikom.'}</p>
+    ${slikeMogu ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${kartice}</div>${vise ? '<button type="button" id="demoGalOk" class="dugme" disabled style="width:100%;margin-top:14px">Izaberite slike</button>' : ''}` : ''}
+  </div>`;
+  document.body.appendChild(o);
+  const zatvori = () => o.remove();
+  o.addEventListener('click', e => { if (e.target === o) zatvori(); });
+  document.getElementById('demoGalX').onclick = zatvori;
+  if (!slikeMogu) return;
+  const izbor = [];
+  const ok = document.getElementById('demoGalOk');
+  const potvrdi = async kljucevi => {
+    if (!kljucevi.length) return;
+    o.style.pointerEvents = 'none'; o.firstElementChild.style.opacity = '.6';
+    try {
+      const fajlovi = await Promise.all(kljucevi.map(k => demoUFajl(foto[k], k)));
+      const dt = new DataTransfer(); fajlovi.forEach(f => dt.items.add(f));
+      ulaz.files = dt.files; zatvori();
+      ulaz.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch (er) { zatvori(); tost(er.message); }
+  };
+  o.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    haptika(); const k = b.dataset.k;
+    if (!vise) return potvrdi([k]);
+    const i = izbor.indexOf(k); if (i > -1) izbor.splice(i, 1); else if (izbor.length < 10) izbor.push(k);
+    o.querySelectorAll('[data-k]').forEach(x => { const n = izbor.indexOf(x.dataset.k); const t = x.querySelector('i'); t.textContent = n > -1 ? n + 1 : ''; t.style.background = n > -1 ? 'var(--orhideja,#5F7033)' : 'rgba(0,0,0,.25)'; x.style.boxShadow = n > -1 ? 'inset 0 0 0 3px var(--orhideja,#5F7033)' : 'none'; });
+    ok.disabled = !izbor.length; ok.textContent = izbor.length ? (izbor.length === 1 ? 'Dodaj 1 sliku' : 'Dodaj ' + izbor.length + (izbor.length < 5 ? ' slike' : ' slika')) : 'Izaberite slike';
+  });
+  if (ok) ok.onclick = () => potvrdi(izbor.slice());
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (!(t instanceof HTMLInputElement) || t.type !== 'file' || pravo() || typeof DataTransfer === 'undefined') return;
+  e.preventDefault(); e.stopPropagation(); demoGalerija(t);
+}, true);
 function demoKartaH(v) {
   const B = { crvena: '#C62E1F', tamna: '#24130E', zuta: '#F6B915', krem: '#FFF3DD', narandza: '#E8661E' }, F = 'system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif';
   const t = (x, y, s, boja, tekst, o = '') => `<text x="${x}" y="${y}" font-family="${F}" font-size="${s}" fill="${boja}" ${o}>${tekst}</text>`;
