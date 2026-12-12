@@ -634,7 +634,7 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 
 <script>
 /* automatsko ažuriranje: ako na serveru postoji novija verzija, stranica se sama učita ponovo */
-const VERZIJA = '2026-12-12.87';
+const VERZIJA = '2026-12-12.88';
 async function proveriVerziju() {
   try {
     const odg = await fetch('verzija.json?t=' + Date.now(), { cache: 'no-store' });
@@ -1132,8 +1132,11 @@ function pocetna() {
     const o = sledeci.objava, d = datumTermina(sledeci);
     let kad = '';
     if (d) { const dan0 = new Date(); dan0.setHours(0, 0, 0, 0); const r = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - dan0) / 864e5); kad = r <= 0 ? 'danas' : r === 1 ? 'sutra' : 'za ' + r + ' dana'; }
+    // samo dan u nedelji i sat, npr. "Nedelja 20h"
+    const DANI_SL = ['Nedelja', 'Ponedeljak', 'Utorak', 'Sreda', 'Četvrtak', 'Petak', 'Subota'];
+    const danSat = (d ? DANI_SL[d.getDay()] : (sledeci.dan.split(' ')[0] || '').replace(/^./, c => c.toUpperCase())) + ' ' + sledeci.sat;
     listic = `<div class="sledeca klik" id="sledecaObjava" role="button" tabindex="0" aria-label="Sledeća objava, ${esc(sledeci.dan)} u ${esc(sledeci.sat)}">${slika(o)}
-      <div class="sl-sred"><b>Sledeća objava</b><span>${esc(sledeci.dan.split(' ')[0])} ${esc(sledeci.sat)}${kad ? ', ' + kad : ''}</span></div>
+      <div class="sl-sred"><b>Sledeća objava</b><span>${esc(danSat)}</span></div>
       <span class="sl-dugme">Pogledaj ili izmeni</span></div>`;
   }
   else listic = '';
