@@ -499,10 +499,14 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 #mesec .ms-napomena{color:var(--tiho);font-size:14px;text-align:center;margin-top:12px}
 #mesec .ms-brojac{font:600 14px var(--broj);color:var(--tiho);margin-left:auto}
 /* demo: mesec za minut */
-.mesec-kartica{margin-top:14px;width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:var(--orhideja);color:#fff;border-radius:var(--radius);padding:16px 16px;font-size:14px}
-.mesec-kartica strong{display:block;font-family:var(--display);font-size:18px;margin-bottom:2px}
-.mesec-kartica span.op{opacity:.85}
-.mesec-kartica .ik{flex:none;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font:700 15px var(--broj)}
+.mesec-kartica{margin-top:14px;width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:var(--povrsina);color:var(--mastilo);border:1px solid var(--linija);border-radius:var(--radius);padding:14px 16px;font-size:14px}
+.mesec-kartica strong{display:block;font-family:var(--display);font-size:16.5px;margin-bottom:2px}
+.mesec-kartica .mk-tekst{flex:1;min-width:0}
+.mesec-kartica .mk-br{flex:none;text-align:center;font:600 17px var(--broj);color:var(--mastilo);line-height:1.1}
+.mesec-kartica .mk-br small{display:block;font:500 11px/1.2 var(--telo);color:var(--tiho);margin-top:3px}
+.mesec-kartica.potroseno{opacity:.7}
+.mesec-kartica span.op{color:var(--tiho)}
+.mesec-kartica .ik{flex:none;width:42px;height:42px;border-radius:50%;background:var(--orhideja-svetla);color:var(--orhideja);display:grid;place-items:center;font:700 15px var(--broj)}
 #mesec{position:fixed;inset:0;z-index:30;background:var(--pozadina);overflow:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
 #mesec[hidden]{display:none}
 #mesec .ms-in{max-width:520px;margin:0 auto;padding:0 18px}
@@ -630,7 +634,7 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 
 <script>
 /* automatsko ažuriranje: ako na serveru postoji novija verzija, stranica se sama učita ponovo */
-const VERZIJA = '2026-12-12.86';
+const VERZIJA = '2026-12-12.87';
 async function proveriVerziju() {
   try {
     const odg = await fetch('verzija.json?t=' + Date.now(), { cache: 'no-store' });
@@ -1534,7 +1538,7 @@ function planMreza() {
     <div class="ig-glava"><span class="ig-avatar">${esc((podaci.salon.naziv || '?').slice(0, 1).toUpperCase())}</span><div><b>${esc(podaci.salon.naziv || '')}</b><small>${buduce.length} zakazano, ${objavljene.length} na profilu</small></div></div>
     <div class="mreza ig-mreza">${pl}${ob}</div>`
     : `<div class="prazno"><p>Kad pripremimo prve objave, ovde ćete videti kako će vaš profil izgledati.</p></div>`);
-  const md = document.getElementById('mesecDugme'); if (md) md.onclick = () => mesecZakljucan() ? (haptika(), tost('Priprema meseca je dostupna u paketima Standard i Premium.')) : mesecOtvori();
+  const md = document.getElementById('mesecDugme'); if (md) md.onclick = () => { const ms = mesecStanje(); if (mesecZakljucan()) return (haptika(), tost('Priprema meseca je dostupna u paketima Standard i Premium.')); if (ms && ms.isk >= ms.lim && !podaci.admin) return (haptika(), tost(ms.lim === 1 ? 'Ovog meseca ste već pripremili plan. Sledeći možete od 1. u mesecu.' : 'Ovog meseca ste već dva puta pripremili plan. Sledeći možete od 1. u mesecu.')); mesecOtvori(); };
   vezi('plan');
   document.querySelectorAll('[data-ig]').forEach(a => { if (uTelegramu && tg.openLink) a.onclick = e => { e.preventDefault(); tg.openLink(a.href); }; });
 }
@@ -2348,10 +2352,13 @@ const demoProfil = () => pravo() && podaci && podaci.salon && String(podaci.salo
 function mesecPriprema() { return priprema || (demoProfil() ? PRIPREME[DEMO_PRIPREME[podaci.salon.kod]] || null : null); }
 let mesecSt = null;
 const MESEC_PAKET = { START: 0, STANDARD: 1, PREMIUM: 2, TEST: 2 }; // koliko puta mesecno moze "mesec za minut"
+// koliko je puta "mesec za minut" iskorisceno ovog meseca (Standard 1, Premium 2); admin i demo bez ogranicenja
+function mesecStanje() { if (!pravo() || demoProfil() || !podaci || !podaci.salon || !podaci.salon.mesec) return null; const m = podaci.salon.mesec, lim = Number(m.limit) || 0; if (!lim) return null; return { isk: Math.min(Number(m.iskorisceno) || 0, lim), lim }; }
 const mesecZakljucan = () => pravo() && !demoProfil() && podaci.salon && String(podaci.salon.paket || '').toUpperCase() === 'START';
 function mesecKartica() {
   if (mesecZakljucan()) return `<button class="mesec-kartica zakljucana" id="mesecDugme"><span class="ik" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span><span><strong>Pripremite mesec za minut</strong><span class="op">Dostupno u paketima Standard (jednom mesečno) i Premium (dva puta mesečno).</span></span></button>`;
-  return `<button class="mesec-kartica" id="mesecDugme"><span class="ik" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h2M14 14h2M8 17h2"/></svg></span><span><strong>${pravo() ? 'Pripremite mesec za minut' : 'Zakažite mesec za minut'}</strong><span class="op">${pravo() ? 'Dodajte svoje slike ili videa, a Razvitak pravi 9 objava za naredni mesec.' : 'Dodajte slike i pogledajte kako će profil izgledati za mesec dana.'}</span></span></button>`;
+  const ms = mesecStanje(), br = ms ? `<span class="mk-br" aria-label="Iskorišćeno ${ms.isk} od ${ms.lim} ovog meseca">${ms.isk}/${ms.lim}<small>ovog meseca</small></span>` : '';
+  return `<button class="mesec-kartica${ms && ms.isk >= ms.lim ? ' potroseno' : ''}" id="mesecDugme"><span class="ik" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M8 14h2M14 14h2M8 17h2"/></svg></span><span class="mk-tekst"><strong>${pravo() ? 'Pripremite mesec za minut' : 'Zakažite mesec za minut'}</strong><span class="op">${ms && ms.isk >= ms.lim ? 'Sledeći od 1. u mesecu' : '9 objava za naredni mesec'}</span></span>${br}</button>`;
 }
 function mesecOtvori() {
   haptika(); ucitajFontoveStilova();
@@ -2668,6 +2675,7 @@ async function mesecPravo() {
     const odg = await fetch(API_MESEC, { method: 'POST', body: new URLSearchParams({ ...prijava(), kod: podaci.salon.kod || '', zadaci: JSON.stringify(zadaci), ideje: JSON.stringify(ideje) }) });
     let j = {}; try { j = await odg.json(); } catch (e) {}
     if (!j.ok) throw new Error(j.greska || 'Slanje nije uspelo.');
+    if (podaci.salon && podaci.salon.mesec) podaci.salon.mesec.iskorisceno = (Number(podaci.salon.mesec.iskorisceno) || 0) + 1;
   } catch (e) { return pukao(e, 1); }
   brojac(1, ''); gotov(1);
   radi(2); await cekaj(500); gotov(2); await cekaj(300);
