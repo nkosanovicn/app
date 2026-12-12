@@ -506,14 +506,30 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 #mesec{position:fixed;inset:0;z-index:30;background:var(--pozadina);overflow:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
 #mesec[hidden]{display:none}
 #mesec .ms-in{max-width:520px;margin:0 auto;padding:0 18px}
-#mesec .ms-vrh{display:flex;align-items:center;justify-content:space-between;height:44px}
-#mesec .ms-x{width:40px;height:40px;border-radius:50%;background:var(--tiho-poz);font-size:22px;line-height:1;color:var(--mastilo)}
+#mesec .ms-vrh,#msUputstvo .ms-vrh{display:flex;align-items:center;justify-content:space-between;height:44px}
+#mesec .ms-x,#msUputstvo .ms-x{width:40px;height:40px;border-radius:50%;background:var(--tiho-poz);font-size:22px;line-height:1;color:var(--mastilo)}
 #mesec .ms-sat{font:700 15px var(--broj);background:var(--tiho-poz);color:var(--mastilo);border-radius:999px;padding:8px 14px;display:flex;gap:8px;align-items:center}
 #mesec .ms-sat i{width:8px;height:8px;border-radius:50%;background:#E0412F;animation:mstreptaj 1s infinite}
 @keyframes mstreptaj{50%{opacity:.25}}
 #mesec h2{font-family:var(--display);font-size:27px;line-height:1.1;margin:14px 0 6px;letter-spacing:-.02em}
-#mesec .ms-pod{color:var(--tiho);margin-bottom:6px}
+#mesec .ms-pod,#msUputstvo .ms-pod{color:var(--tiho);margin-bottom:6px}
 #mesec .ms-ozn{font-weight:600;font-size:15px;margin:20px 0 8px;display:block}
+#mesec .ms-kako{background:none;border:0;padding:0;color:var(--orhideja);font:600 15px inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#msUputstvo{position:fixed;inset:0;z-index:40;background:var(--pozadina);overflow:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
+#msUputstvo .mu-in{max-width:520px;margin:0 auto;padding:0 18px}
+#msUputstvo h2{font-family:var(--display);font-size:26px;line-height:1.1;margin:14px 0 4px;letter-spacing:-.02em}
+#msUputstvo h3{font-size:17px;margin:26px 0 10px}
+#msUputstvo .mu-red{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+#msUputstvo .mu-red b{display:block;font-size:15.5px}
+#msUputstvo .mu-red small{display:block;font-size:13.5px;color:var(--tiho);line-height:1.35;margin-top:2px}
+#msUputstvo .mu-pr{flex:none;width:84px;aspect-ratio:4/5;border-radius:10px;overflow:hidden;position:relative;background:#ddd}
+#msUputstvo .mu-pr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#msUputstvo .mu-pr .sp2-in{position:absolute;left:0;top:0;width:1080px;height:1350px;transform-origin:0 0}
+#msUputstvo .mu-pr .mu-tama{position:absolute;inset:0;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;text-align:center;font:800 11px/1.1 var(--display);text-transform:uppercase;padding:6px}
+#msUputstvo .mu-pr .mu-tama i{position:absolute;right:5px;top:5px;font:700 8px var(--broj);font-style:normal;opacity:.9}
+#msUputstvo .mu-leg{display:flex;gap:16px;font-size:13.5px;color:var(--tiho);margin:-2px 0 12px}
+#msUputstvo .mu-leg span{display:flex;gap:6px;align-items:center}
+#msUputstvo .mu-leg i{width:12px;height:14px;border-radius:3px;display:inline-block}
 #mesec input[type=text]{width:100%;font-size:17px;padding:13px 14px;border:1px solid var(--linija);border-radius:12px;background:var(--povrsina);color:var(--mastilo)}
 #mesec .ms-slike{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #mesec .ms-slot{aspect-ratio:4/5;border-radius:12px;border:2px dashed var(--linija);display:grid;place-items:center;color:var(--tiho);font:700 18px var(--broj);overflow:hidden;position:relative;background:var(--tiho-poz)}
@@ -614,7 +630,7 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 
 <script>
 /* automatsko ažuriranje: ako na serveru postoji novija verzija, stranica se sama učita ponovo */
-const VERZIJA = '2026-12-12.82';
+const VERZIJA = '2026-12-12.83';
 async function proveriVerziju() {
   try {
     const odg = await fetch('verzija.json?t=' + Date.now(), { cache: 'no-store' });
@@ -2353,6 +2369,36 @@ const mesecVreme = ms => { const s = Math.floor(ms / 1000); return Math.floor(s 
 function mesecSat() { const e = document.getElementById('msSat'); if (e && mesecSt && !mesecSt.gotovo) e.lastChild.textContent = mesecVreme(Date.now() - mesecSt.od); }
 function mesecZatvori() { const m = document.getElementById('mesec'); if (m) m.hidden = true; document.body.style.overflow = ''; if (mesecSt) clearInterval(mesecSt.tik); osveziNazad(); }
 function mesecVrh(sat) { return `<div class="ms-vrh"><button class="ms-x" id="msX" aria-label="Zatvori">×</button>${sat ? `<span class="ms-sat" id="msSat"><i></i>${mesecVreme(Date.now() - mesecSt.od)}</span>` : ''}</div>`; }
+const mnozina = (n, jedan, dva, pet) => n % 10 === 1 && n % 100 !== 11 ? jedan : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? dva : pet;
+function mesecMesavina(n) { const g = 9 - n; const r = 'Razvitak ' + g + ' ' + mnozina(g, 'grafika', 'grafike', 'grafika'); return n ? (mnozina(n, 'Vaša', 'Vaše', 'Vaših') + ' ' + n + ' ' + mnozina(n, 'slika', 'slike', 'slika') + ' + ' + r) : r; }
+function mesecUputstvo() {
+  const stari = document.getElementById('msUputstvo'); if (stari) stari.remove();
+  const g = (typeof jeHrana === 'function' && jeHrana()) ? DEMO_GAL_H : DEMO_GAL, foto = US(g[g.length - 1][1]) + '?w=300&h=375&fit=crop&q=70&fm=jpg';
+  const zel = 'var(--orhideja)', siv = 'var(--linija)';
+  const izgledi = MESEC_SABLONI_GET().map(([id, ime]) => `<div class="mu-red">${mesecMini(id, mesecSt.neparne)}<span><b>${esc(ime)}</b><small>${{ sah: 'Slike i grafike naizmenično, kao šahovska tabla.', kolona: 'Grafike u srednjoj koloni, slike levo i desno.', tekst: 'Karuseli sa savetima levo i desno, kartice u boji u sredini.', slike9: 'Samo Vaše slike, bez teksta na slikama.' }[id] || ''}</small></span></div>`).join('');
+  const o = document.createElement('div'); o.id = 'msUputstvo'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Kako radi Mesec za minut');
+  o.innerHTML = `<div class="mu-in"><div class="ms-vrh"><button class="ms-x" id="muX" aria-label="Zatvori">×</button></div>
+    <h2>Kako radi Mesec za minut</h2>
+    <p class="ms-pod">Razvitak pravi 9 objava za naredni mesec i raspoređuje ih u Vaše termine. Svaku objavu možete posle da promenite.</p>
+    <h3>Šta je slika, a šta grafika</h3>
+    <div class="mu-red"><span class="mu-pr"><img src="${foto}" alt="Primer slike"></span><span><b>Slika</b><small>Vaša fotografija, objavljena kakva jeste. Razvitak piše opis ispod nje.</small></span></div>
+    <div class="mu-red"><span class="mu-pr">${mesecPlocica(1 % MESEC_PLOCICE.length, 'mup')}</span><span><b>Grafika</b><small>Objava sa savetom u bojama Vašeg profila. Pravi je Razvitak, Vi ne dodajete ništa.</small></span></div>
+    <div class="mu-red"><span class="mu-pr"><img src="${foto}" alt=""><span class="mu-tama"><i>1/5</i>3 saveta za negu</span></span><span><b>Grafika sa Vašom slikom</b><small>Vaša slika na prvom slajdu, saveti na sledećim. Tako izgledaju grafike kada izaberete Moje slike.</small></span></div>
+    <h3>Izgled profila</h3>
+    <div class="mu-leg"><span><i style="background:${zel}"></i>grafika</span><span><i style="background:${siv}"></i>slika</span></div>
+    ${izgledi}
+    <h3>Fotografije</h3>
+    <div class="mu-red"><span><b>Moje slike</b><small>Dodajete 9 slika, po jednu za svaku objavu. Slika 1 je prva objava gore levo, pa redom kao na profilu. Gde je u izgledu grafika, Vaša slika ide na njen prvi slajd.</small></span></div>
+    <div class="mu-red"><span><b>Moje slike + grafike</b><small>Dodajete slike samo za siva mesta, a grafike za zelena mesta pravi Razvitak.</small></span></div>
+    <button class="dugme" id="muOk" style="width:100%;margin-top:18px">Razumem</button></div>`;
+  document.body.appendChild(o);
+  const skal = () => o.querySelectorAll('.mu-pr').forEach(e => { const w = e.clientWidth, x = e.querySelector('.sp2-in'); if (w && x) x.style.transform = 'scale(' + (w / 1080) + ')'; });
+  skal(); requestAnimationFrame(skal);
+  const zatvori = () => { o.remove(); const k = document.getElementById('msKako'); if (k) k.focus(); };
+  document.getElementById('muX').onclick = zatvori; document.getElementById('muOk').onclick = zatvori;
+  o.addEventListener('keydown', e => { if (e.key === 'Escape') zatvori(); });
+  document.getElementById('muX').focus();
+}
 const mesecSamoSlike = () => !!(mesecSt && mesecSt.sablon === 'slike9');
 const MESEC_SABLON_OPIS = { tekst: '6 karusela sa fotografijom i 3 kartice', slike9: '9 vaših slika, bez teksta na slikama' };
 function mesecPodesi() {
@@ -2361,13 +2407,11 @@ function mesecPodesi() {
   const N = mesecBrojSlika(), puno = mesecSlotovi().filter(i => st.slike[i]).length;
   m.innerHTML = `<div class="ms-in">${mesecVrh(false)}
     <h2>${st.samoPrikaz ? 'Pripremite mesec za minut' : 'Zakažite mesec za minut'}</h2>
-    <p class="ms-pod">${st.samoPrikaz ? 'Izaberite izgled profila i dodajte slike. Razvitak pravi 9 objava, raspoređenih u vaše termine. Sve ide pravo u plan, a svaku objavu možete posle da promenite.' : 'Izaberite izgled profila i dodajte slike. Ostalo pravi Razvitak.'}</p>
+    <p class="ms-pod">Izaberite izgled profila i dodajte slike. <button type="button" class="ms-kako" id="msKako">Kako ovo radi?</button></p>
     <span class="ms-ozn">Izgled profila</span>
     <div class="ms-sabloni" id="msSabloni" role="radiogroup" aria-label="Izgled profila">${MESEC_SABLONI_GET().map(([id, ime]) => { const n = id === 'kolona' ? 6 : (st.neparne ? 5 : 4); return `<button type="button" role="radio" data-s="${id}" aria-checked="${st.sablon === id}">${mesecMini(id, st.neparne)}<span><b>${ime}</b><small>${MESEC_SABLON_OPIS[id] || `${n} ${n === 4 ? 'slike' : 'slika'} i ${9 - n} ${9 - n === 5 ? 'grafika' : 'grafike'} mesečno`}</small></span></button>`; }).join('')}</div>
-    ${st.sablon === 'tekst' ? '<p class="ms-pod" style="margin-top:6px">Sa strane karuseli sa fotografijom, u sredini kartice u boji profila. Sve po temama iz banke ideja.</p>' : ''}
-    ${st.sablon === 'slike9' ? '<p class="ms-pod" style="margin-top:6px">Slike izlaze onakve kakve jesu, bez teksta i grafika. Razvitak piše opis za svaku sliku.</p>' : ''}
-    ${st.samoPrikaz && !mesecSamoSlike() ? `<span class="ms-ozn">Fotografije</span><div class="ms-sabloni" id="msIzvor" role="radiogroup" aria-label="Fotografije"><button type="button" role="radio" data-ai="0" aria-checked="${!st.ai}"><span><b>Moje slike</b><small>Dodajete 9 slika, po jednu za svaku objavu</small></span></button><button type="button" role="radio" data-ai="1" aria-checked="${st.ai}"><span><b>AI slike</b><small>${st.sablon === 'tekst' ? 'Razvitak pravi grafike, Vi ne dodajete slike' : `Dodajete ${9 - mesecBrojGrafika()} ${9 - mesecBrojGrafika() === 4 ? 'slike' : 'slika'}, ostalo su grafike Razvitka`}</small></span></button></div>` : ''}
-    ${!N ? '' : `<span class="ms-ozn">${N} ${N === 4 ? 'slike' : 'slika'}${st.samoPrikaz && mesecVideoMoze() ? ' ili videa (do ' + MESEC_MAX_VIDEA + ' Reels-a)' : ''}</span>${mesecMoje() ? '<p class="ms-pod" style="margin:-4px 0 10px">Slika 1 je prva objava gore levo, pa redom kao na profilu. Na objavama sa savetima Vaša slika ide na naslovni slajd.</p>' : ''}
+    ${st.samoPrikaz && !mesecSamoSlike() ? `<span class="ms-ozn">Fotografije</span><div class="ms-sabloni" id="msIzvor" role="radiogroup" aria-label="Fotografije"><button type="button" role="radio" data-ai="0" aria-checked="${!st.ai}"><span><b>Moje slike</b><small>Vaših 9 slika</small></span></button><button type="button" role="radio" data-ai="1" aria-checked="${st.ai}"><span><b>Moje slike + grafike</b><small>${mesecMesavina(9 - mesecBrojGrafika())}</small></span></button></div>` : ''}
+    ${!N ? '' : `<span class="ms-ozn">${N} ${N === 4 ? 'slike' : 'slika'}${st.samoPrikaz && mesecVideoMoze() ? ' ili videa (do ' + MESEC_MAX_VIDEA + ' Reels-a)' : ''}</span>
     ${puno < N ? `<button class="dugme sporedno ms-sve" id="msSve" style="margin:0 0 10px">Izaberite ${N} odjednom</button>` : ''}`}
     <div ${!N ? 'style="display:none" ' : ''}class="ms-slike${N === 5 ? ' pet' : N >= 6 ? ' sest' : ''}">${mesecSlotovi().map(i => `<button class="ms-slot${st.slike[i] ? ' puna' : ''}" data-i="${i}" aria-label="${st.videi[i] ? 'Video' : 'Slika'} ${i + 1}">${st.slike[i] ? `<img src="${st.slike[i]}" alt="">${st.videi[i] ? IGRAJ : ''}` : i + 1}</button>`).join('')}</div>
     <input type="file" id="msFajl" accept="${st.samoPrikaz && mesecVideoMoze() ? 'image/*,video/*' : 'image/*'}" multiple hidden>
@@ -2375,6 +2419,7 @@ function mesecPodesi() {
     <button class="dugme ms-dug" id="msKreni" ${puno < N ? 'disabled' : ''}>${st.samoPrikaz ? 'Pripremi 9 objava' : 'Zakaži mesec'}</button>
   </div>`;
   document.getElementById('msX').onclick = mesecZatvori;
+  document.getElementById('msKako').onclick = () => { haptika(); mesecUputstvo(); };
   document.getElementById('msSabloni').onclick = e => { const b = e.target.closest('button[data-s]'); if (!b || b.dataset.s === st.sablon) return; haptika(); st.sablon = b.dataset.s; st.ai = mesecAiZa(st.sablon); try { localStorage.setItem(mesecSablonKljuc(), st.sablon); } catch (er) {} const n = mesecBrojSlika(); st.slike = st.slike.slice(0, n); st.videi = st.videi.slice(0, n); mesecPodesi(); };
   const izv = document.getElementById('msIzvor'); if (izv) izv.onclick = e => { const b = e.target.closest('button[data-ai]'); if (!b) return; const v = b.dataset.ai === '1'; if (v === st.ai) return; haptika(); st.ai = v; try { localStorage.setItem('msIzvor_' + st.sablon + '_' + mesecSablonKljuc(), v ? '1' : '0'); } catch (er) {} const n = mesecBrojSlika(); st.slike = st.slike.slice(0, n); st.videi = st.videi.slice(0, n); mesecPodesi(); };
   const kr = document.getElementById('msKarusel'); if (kr) kr.onchange = () => { haptika(); st.karusel = kr.checked; };
