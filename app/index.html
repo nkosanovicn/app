@@ -205,6 +205,7 @@ button.slobodan{text-align:left;color:var(--orhideja);font-weight:600;background
 nav.dno{position:fixed;left:0;right:0;bottom:0;background:var(--povrsina);border-top:1px solid var(--linija);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:5}
 nav.dno button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--tiho);padding:4px 0}
 nav.dno svg{width:24px;height:24px;stroke:currentColor}
+@media(min-width:700px){nav.dno{padding-left:max(6px,calc(50% - 280px));padding-right:max(6px,calc(50% - 280px))}}
 nav.dno button[aria-current="page"]{color:var(--orhideja);font-weight:600}
 
 /* donji panel */
@@ -642,7 +643,7 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 
 <script>
 /* automatsko ažuriranje: ako na serveru postoji novija verzija, stranica se sama učita ponovo */
-const VERZIJA = '2026-12-12.89';
+const VERZIJA = '2026-12-12.91';
 async function proveriVerziju() {
   try {
     const odg = await fetch('verzija.json?t=' + Date.now(), { cache: 'no-store' });
@@ -1448,6 +1449,8 @@ function datumTermina(t) {
   return x;
 }
 const jeLepota = () => !podaci.salon.delatnost || /salon|frizer|kozmet|nokt|manik|pedik|barber|brij|trepav|obrv|masa|lepot|šmink|smink|spa|depil|nega/i.test(podaci.salon.delatnost);
+const jeNokti = () => !jeHrana() && podaci && podaci.salon && /nokt|manik|pedik|nail|gel/i.test(podaci.salon.delatnost || '');
+const PRIMERI_NOKTI = { pp: 'Šta je rađeno, npr. „nadogradnja, prirodni nokti pre i posle“', izm: 'Šta da promenimo? U opisu ili na slikama, npr. „dodaj da radimo i french“', nap: 'Uz slike: kratka napomena, npr. „bordo gel lak, kratki badem“. Bez slike: tema, npr. „3 navike da manikir duže traje“.', reels: 'Šta je na snimku? Npr. „nanošenje gel laka, završni sjaj“' };
 function praznici(g) {
   const d = (m, dan) => new Date(g, m - 1, dan);
   const uskrs = (() => { const a = g % 4, b = g % 7, c = g % 19, dd = (19 * c + 15) % 30, e = (2 * a + 4 * b - dd + 34) % 7; const x = new Date(g, Math.floor((dd + e + 114) / 31) - 1, ((dd + e + 114) % 31) + 1); x.setDate(x.getDate() + 13); return x; })();
@@ -1654,7 +1657,7 @@ function preIPosle(terminZa) {
     <div class="pp-izbor"><label class="pp-slot" id="ppPreL"><input type="file" id="ppPre" accept="image/*" hidden><span>+ Slika pre</span></label><label class="pp-slot" id="ppPosleL"><input type="file" id="ppPosle" accept="image/*" hidden><span>+ Slika posle</span></label></div>
     <div class="seg" role="group" aria-label="Raspored" style="grid-template-columns:repeat(2,1fr);margin-top:12px"><button data-pp="lr" aria-pressed="true">Levo i desno</button><button data-pp="gd" aria-pressed="false">Gore i dole</button></div>
     <canvas class="pp-platno" id="ppPlatno" hidden aria-label="Pregled slike pre i posle"></canvas>
-    <textarea class="polje" id="ppNapomena" placeholder="${jeHrana() ? 'Šta je na slikama, npr. „novi burger, pre i posle pečenja“' : 'Šta je rađeno, npr. „keratin tretman, kosa posle 2 sata“'}"></textarea>
+    <textarea class="polje" id="ppNapomena" placeholder="${jeNokti() ? PRIMERI_NOKTI.pp : jeHrana() ? 'Šta je na slikama, npr. „novi burger, pre i posle pečenja“' : 'Šta je rađeno, npr. „keratin tretman, kosa posle 2 sata“'}"></textarea>
     <button class="dugme" id="ppNapravi" style="margin-top:14px" disabled>Izaberite obe slike</button>`);
   const platno = document.getElementById('ppPlatno'), dugme = document.getElementById('ppNapravi');
   const prikaziPlatno = () => {
@@ -1940,7 +1943,7 @@ function pregled(o, termin) {
     ${termin || o.termin_za ? `<p>Ako odobrite, izlazi ${esc(termin || tekstTermina(o.termin_za))}.</p>` : (story ? '<p>Kad odobrite, Story izlazi odmah.</p>' : '')}
     ${story ? '' : `<div class="opis" id="opisPregled">${opisHtml(o.caption)}</div>`}
     ${story ? '' : `<div class="cipovi"><button class="cip" data-iz="kr">Kraće</button><button class="cip" data-iz="op">Opuštenije</button><button class="cip" data-iz="dt">Drugi tekst</button></div>
-    <div class="svoja-izmena"><textarea class="polje" id="svojaIzmena" rows="2" placeholder="${kartica ? (jeHrana() ? 'Šta da promenimo? U opisu ili na slikama, npr. „dodaj da dostavljamo do 23h“' : 'Šta da promenimo? U opisu ili na slikama, npr. „neka Milica pita koliko traje balayage“') : 'Šta da promenimo u opisu? Npr. „dodaj da radimo i nedeljom“'}"></textarea>
+    <div class="svoja-izmena"><textarea class="polje" id="svojaIzmena" rows="2" placeholder="${kartica ? (jeNokti() ? PRIMERI_NOKTI.izm : jeHrana() ? 'Šta da promenimo? U opisu ili na slikama, npr. „dodaj da dostavljamo do 23h“' : 'Šta da promenimo? U opisu ili na slikama, npr. „neka Milica pita koliko traje balayage“') : 'Šta da promenimo u opisu? Npr. „dodaj da radimo i nedeljom“'}"></textarea>
     <div class="mikrofon-red"><button class="cip mik" id="mikIzmena" type="button"></button></div>
     <button class="dugme sporedno" id="posaljiIzmenu" type="button" disabled>Primeni izmenu</button></div>`}
     <div class="dugmad dole"><button class="dugme" id="aOk">${story ? 'Objavi Story' : 'Objavi'}</button><button class="dugme ne" id="aNe">Ne objavljuj</button></div>${story ? '' : '<button class="odmah-link" id="aTermin" type="button">Odobri za drugi dan</button><button class="odmah-link" id="aOdmah" type="button" style="margin-top:2px">Objavi odmah, bez čekanja termina</button>'}`);
@@ -2023,7 +2026,7 @@ function novaObjava(terminZa, tema) {
     <button class="tekst-dugme" type="button" id="idiPreIPosle">Ili napravite sliku pre i posle</button>
     <input type="file" id="josFajlova" accept="image/*,video/*" multiple hidden>
     <div class="izabrane" id="izabrane"></div>
-    <textarea class="polje" id="napomena" placeholder="${jeHrana() ? 'Uz slike: kratka napomena, npr. „novi ljuti burger“. Bez slike: tema, npr. „3 sosa koja morate da probate“.' : 'Uz slike: kratka napomena, npr. „balayage, nova klijentkinja“. Bez slike: tema, npr. „3 razloga da negujete kosu zimi“.'}"></textarea>
+    <textarea class="polje" id="napomena" placeholder="${jeNokti() ? PRIMERI_NOKTI.nap : jeHrana() ? 'Uz slike: kratka napomena, npr. „novi ljuti burger“. Bez slike: tema, npr. „3 sosa koja morate da probate“.' : 'Uz slike: kratka napomena, npr. „balayage, nova klijentkinja“. Bez slike: tema, npr. „3 razloga da negujete kosu zimi“.'}"></textarea>
     <div class="mikrofon-red"><button class="cip mik" id="mikNapomena" type="button"></button><small>govor se sam pretvara u tekst</small></div>
     <button class="dugme" id="napravi" style="margin-top:14px" disabled>Napravi objavu</button>`);
   mikrofon('napomena', 'mikNapomena', 'balayage, nova klijentkinja, radila Jelena');
@@ -2101,7 +2104,7 @@ function noviReels(terminZa) {
   otvoriPanel(`<h3>Novi Reels${terminZa ? ' za ' + esc(tekstTermina(terminZa, true)) : ''}</h3><p>Izaberite video od 3 do 90 sekundi. Šalje se u punom kvalitetu, a mi pišemo opis.</p>
     <label class="biraj" id="birajVideo"><input type="file" id="videoFajl" accept="video/*" hidden>Izaberite video<small>do ${VIDEO_MAX_MB} MB, najbolje 1080p</small></label>
     <div id="videoMesto"></div>
-    <textarea class="polje" id="reelsNapomena" placeholder="${jeHrana() ? 'Šta je na snimku? Npr. „piletina izlazi iz friteze“' : 'Šta je na snimku? Npr. „feniranje pre i posle“'}"></textarea>
+    <textarea class="polje" id="reelsNapomena" placeholder="${jeNokti() ? PRIMERI_NOKTI.reels : jeHrana() ? 'Šta je na snimku? Npr. „piletina izlazi iz friteze“' : 'Šta je na snimku? Npr. „feniranje pre i posle“'}"></textarea>
     <div class="mikrofon-red"><button class="cip mik" id="mikReels" type="button"></button><small>govor se sam pretvara u tekst</small></div>
     <button class="dugme" id="posaljiReels" style="margin-top:14px" disabled>Izaberite video</button>`);
   mikrofon('reelsNapomena', 'mikReels', 'feniranje pre i posle, radila Jelena');
