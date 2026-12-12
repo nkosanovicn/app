@@ -630,7 +630,7 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 
 <script>
 /* automatsko ažuriranje: ako na serveru postoji novija verzija, stranica se sama učita ponovo */
-const VERZIJA = '2026-12-12.84';
+const VERZIJA = '2026-12-12.85';
 async function proveriVerziju() {
   try {
     const odg = await fetch('verzija.json?t=' + Date.now(), { cache: 'no-store' });
@@ -2360,7 +2360,7 @@ function mesecOtvori() {
   const pr = mesecPriprema(); MESEC_PLOCICE = pr ? pr.plocice : MESEC_OSNOVA.p; MESEC_OPISI = pr ? pr.opisi : MESEC_OSNOVA.o;
   mesecSt = { pr, ai: false, neparne: false, sablon: (() => { let v = null; try { v = localStorage.getItem(mesecSablonKljuc()); } catch (e) {} if (['slike9', 'tekst', 'kolona', 'sah'].includes(v)) return v; if (mesecSaTekstom()) return 'tekst'; return v === 'kolona' ? 'kolona' : 'sah'; })(), samoPrikaz: pravo(), od: Date.now(), slike: [], videi: [], karusel: false, tema: pr ? pr.tema : (podaci.salon.stil && DIZ_TEME[podaci.salon.stil] ? podaci.salon.stil : 'vedro'), naziv: pr ? pr.naziv : (pravo() ? podaci.salon.naziv || '' : ''), tik: null, gotovo: 0 };
   mesecSt.ai = mesecAiZa(mesecSt.sablon);
-  mesecSt.neparne = mesecNeparne();
+  mesecSt.neparne = mesecNeparne(); mesecSt.neparnePredlog = mesecSt.neparne;
   m.hidden = false; document.body.style.overflow = 'hidden';
   mesecPodesi();
   clearInterval(mesecSt.tik); mesecSt.tik = setInterval(mesecSat, 250); osveziNazad();
@@ -2410,6 +2410,7 @@ function mesecPodesi() {
     <p class="ms-pod">Izaberite izgled profila i dodajte slike. <button type="button" class="ms-kako" id="msKako">Kako ovo radi?</button></p>
     <span class="ms-ozn">Izgled profila</span>
     <div class="ms-sabloni" id="msSabloni" role="radiogroup" aria-label="Izgled profila">${MESEC_SABLONI_GET().map(([id, ime]) => { const n = id === 'kolona' ? 6 : id === 'tekst' ? 3 : (st.neparne ? 5 : 4); return `<button type="button" role="radio" data-s="${id}" aria-checked="${st.sablon === id}">${mesecMini(id, st.neparne)}<span><b>${ime}</b><small>${MESEC_SABLON_OPIS[id] || `${n} ${mnozina(n, 'slika', 'slike', 'slika')} i ${9 - n} ${mnozina(9 - n, 'karusel', 'karusela', 'karusela')}`}</small></span></button>`; }).join('')}</div>
+    ${st.sablon === 'sah' ? `<span class="ms-ozn">Raspored šahovnice</span><div class="ms-sabloni" id="msFaza" role="radiogroup" aria-label="Raspored šahovnice">${[false, true].map(nep => `<button type="button" role="radio" data-n="${nep ? 1 : 0}" aria-checked="${!!st.neparne === nep}">${mesecMini('sah', nep)}<span><b>${nep ? '5 slika i 4 karusela' : '4 slike i 5 karusela'}</b><small>${nep === !!st.neparnePredlog ? 'Preporučeno, nastavlja Vaš profil' : 'Obrnuto'}</small></span></button>`).join('')}</div>` : ''}
     ${st.samoPrikaz && !mesecSamoSlike() ? `<span class="ms-ozn">Fotografije</span><div class="ms-sabloni" id="msIzvor" role="radiogroup" aria-label="Fotografije"><button type="button" role="radio" data-ai="0" aria-checked="${!st.ai}"><span><b>Moje slike</b><small>Vaših 9 slika</small></span></button><button type="button" role="radio" data-ai="1" aria-checked="${st.ai}"><span><b>Moje slike + grafike</b><small>${mesecMesavina(9 - mesecBrojGrafika())}</small></span></button></div>` : ''}
     ${!N ? '' : `<span class="ms-ozn">${N} ${N === 4 ? 'slike' : 'slika'}${st.samoPrikaz && mesecVideoMoze() ? ' ili videa (do ' + MESEC_MAX_VIDEA + ' Reels-a)' : ''}</span>
     ${puno < N ? `<button class="dugme sporedno ms-sve" id="msSve" style="margin:0 0 10px">Izaberite ${N} odjednom</button>` : ''}`}
@@ -2420,6 +2421,7 @@ function mesecPodesi() {
   document.getElementById('msX').onclick = mesecZatvori;
   document.getElementById('msKako').onclick = () => { haptika(); mesecUputstvo(); };
   document.getElementById('msSabloni').onclick = e => { const b = e.target.closest('button[data-s]'); if (!b || b.dataset.s === st.sablon) return; haptika(); st.sablon = b.dataset.s; st.ai = mesecAiZa(st.sablon); try { localStorage.setItem(mesecSablonKljuc(), st.sablon); } catch (er) {} const n = mesecBrojSlika(); st.slike = st.slike.slice(0, n); st.videi = st.videi.slice(0, n); mesecPodesi(); };
+  const faza = document.getElementById('msFaza'); if (faza) faza.onclick = e => { const b = e.target.closest('button[data-n]'); if (!b) return; const v = b.dataset.n === '1'; if (v === !!st.neparne) return; haptika(); st.neparne = v; const n = mesecBrojSlika(); st.slike = st.slike.slice(0, n); st.videi = st.videi.slice(0, n); mesecPodesi(); };
   const izv = document.getElementById('msIzvor'); if (izv) izv.onclick = e => { const b = e.target.closest('button[data-ai]'); if (!b) return; const v = b.dataset.ai === '1'; if (v === st.ai) return; haptika(); st.ai = v; try { localStorage.setItem('msIzvor_' + st.sablon + '_' + mesecSablonKljuc(), v ? '1' : '0'); } catch (er) {} const n = mesecBrojSlika(); st.slike = st.slike.slice(0, n); st.videi = st.videi.slice(0, n); mesecPodesi(); };
   const f = document.getElementById('msFajl');
   m.querySelectorAll('.ms-slot').forEach(b => b.onclick = () => { st.cilj = +b.dataset.i; f.click(); });
