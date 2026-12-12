@@ -50,6 +50,10 @@ p{color:var(--tiho)}
   }
   var k0 = new URLSearchParams(location.search).get('k') || '';
   if (/^[A-Za-z0-9_]{3,64}$/.test(k0)) { location.replace(IG + encodeURIComponent(k0)); return; }
+  if (new URLSearchParams(location.search).get('povezan') === '1') {
+    document.getElementById('m').innerHTML = '<img class="logo" src="/razvitak-logo.png" alt="Razvitak"><h1>Instagram je već povezan ✅</h1><p>Ovaj link je iskorišćen. Sve dalje radite u aplikaciji Razvitak.</p><a class="dugme" href="/app/">Otvori aplikaciju</a><p style="margin-top:16px;font-size:14px">Ako treba da povežete drugi nalog, javite se osobi od koje ste dobili link.</p>';
+    return;
+  }
   document.getElementById('m').innerHTML = '<img class="logo" src="/razvitak-logo.png" alt="Razvitak"><h1>Link za Instagram ne važi</h1><p class="greska">Javite se osobi od koje ste dobili link, poslaće vam novi. Instagram možete da povežete i u aplikaciji: Podešavanja, pa Poveži Instagram.</p>';
   return;
   var q = '';
