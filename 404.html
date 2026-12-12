@@ -40,6 +40,14 @@ p{color:var(--tiho)}
 (function () {
   // ime bota je samo ovde; ako se bot promeni, menja se ova jedna linija
   var BOT = 'kaodajebitno_bot';
+  var IG = 'https://miroslavmiki.app.n8n.cloud/webhook/razvitak-instagram?k=';
+  var p0 = location.pathname.replace(/\/+$/, '').split('/');
+  if (p0[1] === 'instagram' && /^[A-Za-z0-9_]{3,64}$/.test(decodeURIComponent(p0[2] || ''))) {
+    document.title = 'Razvitak · Povezivanje Instagrama';
+    document.getElementById('m').innerHTML = '<img class="logo" src="/razvitak-logo.png" alt="Razvitak"><h1>Otvaramo povezivanje Instagrama…</h1><p>Prijavite se na Instagram nalog lokala. Nalog mora biti poslovni ili kreatorski.</p>';
+    location.replace(IG + encodeURIComponent(decodeURIComponent(p0[2])));
+    return;
+  }
   var q = new URLSearchParams(location.search).get('k') || '';
   var deo = location.pathname.replace(/\/+$/, '').split('/');
   var kod = q || (deo[1] === 'start' ? decodeURIComponent(deo[2] || '') : '');
