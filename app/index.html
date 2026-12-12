@@ -630,7 +630,7 @@ select.polje{width:100%;border:1px solid var(--linija);border-radius:var(--radiu
 
 <script>
 /* automatsko ažuriranje: ako na serveru postoji novija verzija, stranica se sama učita ponovo */
-const VERZIJA = '2026-12-12.83';
+const VERZIJA = '2026-12-12.84';
 async function proveriVerziju() {
   try {
     const odg = await fetch('verzija.json?t=' + Date.now(), { cache: 'no-store' });
@@ -2358,7 +2358,7 @@ function mesecOtvori() {
   let m = document.getElementById('mesec');
   if (!m) { m = document.createElement('div'); m.id = 'mesec'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Zakažite mesec za minut'); document.body.appendChild(m); }
   const pr = mesecPriprema(); MESEC_PLOCICE = pr ? pr.plocice : MESEC_OSNOVA.p; MESEC_OPISI = pr ? pr.opisi : MESEC_OSNOVA.o;
-  mesecSt = { pr, ai: false, neparne: false, sablon: (() => { let v = null; try { v = localStorage.getItem(mesecSablonKljuc()); } catch (e) {} if (v === 'slike9') return v; if (mesecSaTekstom()) return v === 'kolona' || v === 'sah' ? v : 'tekst'; return v === 'kolona' ? 'kolona' : 'sah'; })(), samoPrikaz: pravo(), od: Date.now(), slike: [], videi: [], karusel: false, tema: pr ? pr.tema : (podaci.salon.stil && DIZ_TEME[podaci.salon.stil] ? podaci.salon.stil : 'vedro'), naziv: pr ? pr.naziv : (pravo() ? podaci.salon.naziv || '' : ''), tik: null, gotovo: 0 };
+  mesecSt = { pr, ai: false, neparne: false, sablon: (() => { let v = null; try { v = localStorage.getItem(mesecSablonKljuc()); } catch (e) {} if (['slike9', 'tekst', 'kolona', 'sah'].includes(v)) return v; if (mesecSaTekstom()) return 'tekst'; return v === 'kolona' ? 'kolona' : 'sah'; })(), samoPrikaz: pravo(), od: Date.now(), slike: [], videi: [], karusel: false, tema: pr ? pr.tema : (podaci.salon.stil && DIZ_TEME[podaci.salon.stil] ? podaci.salon.stil : 'vedro'), naziv: pr ? pr.naziv : (pravo() ? podaci.salon.naziv || '' : ''), tik: null, gotovo: 0 };
   mesecSt.ai = mesecAiZa(mesecSt.sablon);
   mesecSt.neparne = mesecNeparne();
   m.hidden = false; document.body.style.overflow = 'hidden';
@@ -2370,26 +2370,26 @@ function mesecSat() { const e = document.getElementById('msSat'); if (e && mesec
 function mesecZatvori() { const m = document.getElementById('mesec'); if (m) m.hidden = true; document.body.style.overflow = ''; if (mesecSt) clearInterval(mesecSt.tik); osveziNazad(); }
 function mesecVrh(sat) { return `<div class="ms-vrh"><button class="ms-x" id="msX" aria-label="Zatvori">×</button>${sat ? `<span class="ms-sat" id="msSat"><i></i>${mesecVreme(Date.now() - mesecSt.od)}</span>` : ''}</div>`; }
 const mnozina = (n, jedan, dva, pet) => n % 10 === 1 && n % 100 !== 11 ? jedan : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? dva : pet;
-function mesecMesavina(n) { const g = 9 - n; const r = 'Razvitak ' + g + ' ' + mnozina(g, 'grafika', 'grafike', 'grafika'); return n ? (mnozina(n, 'Vaša', 'Vaše', 'Vaših') + ' ' + n + ' ' + mnozina(n, 'slika', 'slike', 'slika') + ' + ' + r) : r; }
+function mesecMesavina(n) { const g = 9 - n; const r = 'Razvitak ' + g + ' ' + mnozina(g, 'karusel', 'karusela', 'karusela'); return n ? (mnozina(n, 'Vaša', 'Vaše', 'Vaših') + ' ' + n + ' ' + mnozina(n, 'slika', 'slike', 'slika') + ' + ' + r) : r; }
 function mesecUputstvo() {
   const stari = document.getElementById('msUputstvo'); if (stari) stari.remove();
   const g = (typeof jeHrana === 'function' && jeHrana()) ? DEMO_GAL_H : DEMO_GAL, foto = US(g[g.length - 1][1]) + '?w=300&h=375&fit=crop&q=70&fm=jpg';
   const zel = 'var(--orhideja)', siv = 'var(--linija)';
-  const izgledi = MESEC_SABLONI_GET().map(([id, ime]) => `<div class="mu-red">${mesecMini(id, mesecSt.neparne)}<span><b>${esc(ime)}</b><small>${{ sah: 'Slike i grafike naizmenično, kao šahovska tabla.', kolona: 'Grafike u srednjoj koloni, slike levo i desno.', tekst: 'Karuseli sa savetima levo i desno, kartice u boji u sredini.', slike9: 'Samo Vaše slike, bez teksta na slikama.' }[id] || ''}</small></span></div>`).join('');
+  const izgledi = MESEC_SABLONI_GET().map(([id, ime]) => `<div class="mu-red">${mesecMini(id, mesecSt.neparne)}<span><b>${esc(ime)}</b><small>${{ sah: 'Slike i karuseli naizmenično, kao šahovska tabla.', kolona: 'Karuseli u srednjoj koloni, slike levo i desno.', tekst: 'Karuseli levo i desno, slike u sredini.', slike9: 'Samo Vaše slike, bez teksta na slikama.' }[id] || ''}</small></span></div>`).join('');
   const o = document.createElement('div'); o.id = 'msUputstvo'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Kako radi Mesec za minut');
   o.innerHTML = `<div class="mu-in"><div class="ms-vrh"><button class="ms-x" id="muX" aria-label="Zatvori">×</button></div>
     <h2>Kako radi Mesec za minut</h2>
     <p class="ms-pod">Razvitak pravi 9 objava za naredni mesec i raspoređuje ih u Vaše termine. Svaku objavu možete posle da promenite.</p>
-    <h3>Šta je slika, a šta grafika</h3>
+    <h3>Šta je slika, a šta karusel</h3>
     <div class="mu-red"><span class="mu-pr"><img src="${foto}" alt="Primer slike"></span><span><b>Slika</b><small>Vaša fotografija, objavljena kakva jeste. Razvitak piše opis ispod nje.</small></span></div>
-    <div class="mu-red"><span class="mu-pr">${mesecPlocica(1 % MESEC_PLOCICE.length, 'mup')}</span><span><b>Grafika</b><small>Objava sa savetom u bojama Vašeg profila. Pravi je Razvitak, Vi ne dodajete ništa.</small></span></div>
-    <div class="mu-red"><span class="mu-pr"><img src="${foto}" alt=""><span class="mu-tama"><i>1/5</i>3 saveta za negu</span></span><span><b>Grafika sa Vašom slikom</b><small>Vaša slika na prvom slajdu, saveti na sledećim. Tako izgledaju grafike kada izaberete Moje slike.</small></span></div>
+    <div class="mu-red"><span class="mu-pr">${mesecPlocica(1 % MESEC_PLOCICE.length, 'mup')}</span><span><b>Karusel sa grafikom</b><small>Objava sa savetima na više slajdova. Pravi je Razvitak, Vi ne dodajete ništa.</small></span></div>
+    <div class="mu-red"><span class="mu-pr"><img src="${foto}" alt=""><span class="mu-tama"><i>1/5</i>3 saveta za negu</span></span><span><b>Karusel sa Vašom slikom</b><small>Vaša slika na prvom slajdu, saveti na sledećim. Tako izgledaju karuseli kada izaberete Moje slike.</small></span></div>
     <h3>Izgled profila</h3>
-    <div class="mu-leg"><span><i style="background:${zel}"></i>grafika</span><span><i style="background:${siv}"></i>slika</span></div>
+    <div class="mu-leg"><span><i style="background:${zel}"></i>karusel</span><span><i style="background:${siv}"></i>slika</span></div>
     ${izgledi}
     <h3>Fotografije</h3>
-    <div class="mu-red"><span><b>Moje slike</b><small>Dodajete 9 slika, po jednu za svaku objavu. Slika 1 je prva objava gore levo, pa redom kao na profilu. Gde je u izgledu grafika, Vaša slika ide na njen prvi slajd.</small></span></div>
-    <div class="mu-red"><span><b>Moje slike + grafike</b><small>Dodajete slike samo za siva mesta, a grafike za zelena mesta pravi Razvitak.</small></span></div>
+    <div class="mu-red"><span><b>Moje slike</b><small>Dodajete 9 slika, po jednu za svaku objavu. Slika 1 je prva objava gore levo, pa redom kao na profilu. Na mestima za karusel Vaša slika ide na prvi slajd, a saveti na sledeće.</small></span></div>
+    <div class="mu-red"><span><b>Moje slike + grafike</b><small>Dodajete slike samo za siva mesta, a karusele sa grafikama za zelena mesta pravi Razvitak.</small></span></div>
     <button class="dugme" id="muOk" style="width:100%;margin-top:18px">Razumem</button></div>`;
   document.body.appendChild(o);
   const skal = () => o.querySelectorAll('.mu-pr').forEach(e => { const w = e.clientWidth, x = e.querySelector('.sp2-in'); if (w && x) x.style.transform = 'scale(' + (w / 1080) + ')'; });
@@ -2400,7 +2400,7 @@ function mesecUputstvo() {
   document.getElementById('muX').focus();
 }
 const mesecSamoSlike = () => !!(mesecSt && mesecSt.sablon === 'slike9');
-const MESEC_SABLON_OPIS = { tekst: '6 karusela sa fotografijom i 3 kartice', slike9: '9 vaših slika, bez teksta na slikama' };
+const MESEC_SABLON_OPIS = { slike9: '9 slika, bez teksta na slikama' };
 function mesecPodesi() {
   const m = document.getElementById('mesec'), st = mesecSt;
   if (mesecSamoSlike()) st.ai = false;
@@ -2409,20 +2409,18 @@ function mesecPodesi() {
     <h2>${st.samoPrikaz ? 'Pripremite mesec za minut' : 'Zakažite mesec za minut'}</h2>
     <p class="ms-pod">Izaberite izgled profila i dodajte slike. <button type="button" class="ms-kako" id="msKako">Kako ovo radi?</button></p>
     <span class="ms-ozn">Izgled profila</span>
-    <div class="ms-sabloni" id="msSabloni" role="radiogroup" aria-label="Izgled profila">${MESEC_SABLONI_GET().map(([id, ime]) => { const n = id === 'kolona' ? 6 : (st.neparne ? 5 : 4); return `<button type="button" role="radio" data-s="${id}" aria-checked="${st.sablon === id}">${mesecMini(id, st.neparne)}<span><b>${ime}</b><small>${MESEC_SABLON_OPIS[id] || `${n} ${n === 4 ? 'slike' : 'slika'} i ${9 - n} ${9 - n === 5 ? 'grafika' : 'grafike'} mesečno`}</small></span></button>`; }).join('')}</div>
+    <div class="ms-sabloni" id="msSabloni" role="radiogroup" aria-label="Izgled profila">${MESEC_SABLONI_GET().map(([id, ime]) => { const n = id === 'kolona' ? 6 : id === 'tekst' ? 3 : (st.neparne ? 5 : 4); return `<button type="button" role="radio" data-s="${id}" aria-checked="${st.sablon === id}">${mesecMini(id, st.neparne)}<span><b>${ime}</b><small>${MESEC_SABLON_OPIS[id] || `${n} ${mnozina(n, 'slika', 'slike', 'slika')} i ${9 - n} ${mnozina(9 - n, 'karusel', 'karusela', 'karusela')}`}</small></span></button>`; }).join('')}</div>
     ${st.samoPrikaz && !mesecSamoSlike() ? `<span class="ms-ozn">Fotografije</span><div class="ms-sabloni" id="msIzvor" role="radiogroup" aria-label="Fotografije"><button type="button" role="radio" data-ai="0" aria-checked="${!st.ai}"><span><b>Moje slike</b><small>Vaših 9 slika</small></span></button><button type="button" role="radio" data-ai="1" aria-checked="${st.ai}"><span><b>Moje slike + grafike</b><small>${mesecMesavina(9 - mesecBrojGrafika())}</small></span></button></div>` : ''}
     ${!N ? '' : `<span class="ms-ozn">${N} ${N === 4 ? 'slike' : 'slika'}${st.samoPrikaz && mesecVideoMoze() ? ' ili videa (do ' + MESEC_MAX_VIDEA + ' Reels-a)' : ''}</span>
     ${puno < N ? `<button class="dugme sporedno ms-sve" id="msSve" style="margin:0 0 10px">Izaberite ${N} odjednom</button>` : ''}`}
     <div ${!N ? 'style="display:none" ' : ''}class="ms-slike${N === 5 ? ' pet' : N >= 6 ? ' sest' : ''}">${mesecSlotovi().map(i => `<button class="ms-slot${st.slike[i] ? ' puna' : ''}" data-i="${i}" aria-label="${st.videi[i] ? 'Video' : 'Slika'} ${i + 1}">${st.slike[i] ? `<img src="${st.slike[i]}" alt="">${st.videi[i] ? IGRAJ : ''}` : i + 1}</button>`).join('')}</div>
     <input type="file" id="msFajl" accept="${st.samoPrikaz && mesecVideoMoze() ? 'image/*,video/*' : 'image/*'}" multiple hidden>
-    ${st.samoPrikaz && st.sablon !== 'tekst' && !mesecSamoSlike() ? `<label class="ms-cek"><input type="checkbox" id="msKarusel" ${st.karusel ? 'checked' : ''}><span>Objave sa savetima kao karusel (više slajdova)<small>Kreiranje će trajati duže, oko 10 minuta.</small></span></label>` : ''}
     <button class="dugme ms-dug" id="msKreni" ${puno < N ? 'disabled' : ''}>${st.samoPrikaz ? 'Pripremi 9 objava' : 'Zakaži mesec'}</button>
   </div>`;
   document.getElementById('msX').onclick = mesecZatvori;
   document.getElementById('msKako').onclick = () => { haptika(); mesecUputstvo(); };
   document.getElementById('msSabloni').onclick = e => { const b = e.target.closest('button[data-s]'); if (!b || b.dataset.s === st.sablon) return; haptika(); st.sablon = b.dataset.s; st.ai = mesecAiZa(st.sablon); try { localStorage.setItem(mesecSablonKljuc(), st.sablon); } catch (er) {} const n = mesecBrojSlika(); st.slike = st.slike.slice(0, n); st.videi = st.videi.slice(0, n); mesecPodesi(); };
   const izv = document.getElementById('msIzvor'); if (izv) izv.onclick = e => { const b = e.target.closest('button[data-ai]'); if (!b) return; const v = b.dataset.ai === '1'; if (v === st.ai) return; haptika(); st.ai = v; try { localStorage.setItem('msIzvor_' + st.sablon + '_' + mesecSablonKljuc(), v ? '1' : '0'); } catch (er) {} const n = mesecBrojSlika(); st.slike = st.slike.slice(0, n); st.videi = st.videi.slice(0, n); mesecPodesi(); };
-  const kr = document.getElementById('msKarusel'); if (kr) kr.onchange = () => { haptika(); st.karusel = kr.checked; };
   const f = document.getElementById('msFajl');
   m.querySelectorAll('.ms-slot').forEach(b => b.onclick = () => { st.cilj = +b.dataset.i; f.click(); });
   f.onchange = async () => {
@@ -2455,7 +2453,7 @@ function mesecSmanji(file) {
     img.onerror = () => { URL.revokeObjectURL(u); ne(); }; img.src = u; });
 }
 function mesecNaziv() { return (mesecSt.pr && mesecSt.pr.naziv) || podaci.salon.naziv || 'Studio Lana'; }
-function mesecPlocica(i, kl) { const [v, d] = MESEC_PLOCICE[i]; const o = dizStrana(mesecSt.tema, v, d, mesecNaziv(), '', kl); return `<span class="sp2-in"><style>${o.css}</style>${o.html}</span>`; }
+function mesecPlocica(i, kl) { const [v, d] = MESEC_PLOCICE[i % MESEC_PLOCICE.length]; const o = dizStrana(mesecSt.tema, v, d, mesecNaziv(), '', kl); return `<span class="sp2-in"><style>${o.css}</style>${o.html}</span>`; }
 let htiObecanje = null;
 function ucitajHti() {
   if (window.htmlToImage) return Promise.resolve(window.htmlToImage);
@@ -2502,25 +2500,25 @@ async function mesecZakazi() {
 // slike idu na 1,3,5,7,9 da se sahovnica na profilu nastavi bez prekida (9 objava = tacno 3 reda).
 // sablon "kolona": grafike na 2,5,8 (srednja kolona), 6 slika; posle svake nove objave linija ostaje uspravna
 function mesecRed() { const n = !!(mesecSt && mesecSt.neparne), kol = mesecSt && mesecSt.sablon === 'kolona'; const r = []; let s = 0, p = 0;
-  if (mesecSt && mesecSt.sablon === 'tekst') { for (let i = 0; i < 9; i++) r.push({ p: p++, sred: i % 3 === 1 }); return r; }
+  if (mesecSt && mesecSt.sablon === 'tekst') { for (let i = 0; i < 9; i++) r.push(i % 3 === 1 ? { s: s++ } : { p: p++ }); return r; }
   if (mesecSt && mesecSt.sablon === 'slike9') { for (let i = 0; i < 9; i++) r.push({ s: i }); return r; }
   for (let i = 0; i < 9; i++) r.push((kol ? i % 3 !== 1 : (i % 2 === 0) === n) ? { s: s++ } : { p: p++ }); return r; }
 // profili sa savetima (stil grafike "foto"): sve objave imaju tekst, karuseli sa fotografijom sa strane, kartice u boji u sredini
 const mesecSaTekstom = () => !!(pravo() && podaci && podaci.salon && podaci.salon.stil_grafike === 'foto');
-const MESEC_SABLONI_SVI = [['sah', 'Šahovnica'], ['kolona', 'Srednja kolona'], ['slike9', 'Samo slike']];
+const MESEC_SABLONI_SVI = [['sah', 'Šahovnica'], ['kolona', 'Srednja kolona'], ['tekst', 'Spoljne kolone'], ['slike9', 'Samo slike']];
 // Moje slike ili AI slike, pamti se posebno za Srednju kolonu sa tekstom (tamo su podrazumevano AI slike)
 // st.ai = "AI slike": grafike pravi Razvitak (nikad AI fotografije); false = Moje slike: 9 slika za 9 objava
 function mesecAiZa(sab) { if (sab === 'slike9') return false; try { const v = localStorage.getItem('msIzvor_' + sab + '_' + mesecSablonKljuc()); if (v != null) return v === '1'; } catch (e) {} return true; }
 const mesecMoje = () => !!(mesecSt && !mesecSt.ai && mesecSt.sablon !== 'slike9');
-const mesecVideoMoze = () => mesecVideoDozvoljen() && !!mesecSt && (mesecSt.sablon === 'slike9' || (mesecSt.ai && mesecSt.sablon !== 'tekst'));
+const mesecVideoMoze = () => mesecVideoDozvoljen() && !!mesecSt && (mesecSt.sablon === 'slike9' || mesecSt.ai);
 const mesecBrojGrafika = () => mesecRed().filter(x => x.p != null).length;
-const MESEC_SABLONI_GET = () => mesecSaTekstom() ? [['tekst', 'Srednja kolona sa tekstom'], ...MESEC_SABLONI_SVI] : MESEC_SABLONI_SVI;
+const MESEC_SABLONI_GET = () => MESEC_SABLONI_SVI;
 function mesecMini(sab, neparne) { const st = { sablon: sab, neparne }; const old = mesecSt; mesecSt = { ...(old || {}), ...st }; const r = mesecRed(); mesecSt = old;
-  return `<svg viewBox="0 0 64 80" width="48" height="60" aria-hidden="true">${r.map((x, i) => `<rect x="${(i % 3) * 22}" y="${Math.floor(i / 3) * 27}" width="20" height="25" rx="3" fill="${sab === 'tekst' ? (x.sred ? 'var(--linija)' : 'var(--orhideja)') : (x.p != null ? 'var(--orhideja)' : 'var(--linija)')}"/>`).join('')}</svg>`; }
+  return `<svg viewBox="0 0 64 80" width="48" height="60" aria-hidden="true">${r.map((x, i) => `<rect x="${(i % 3) * 22}" y="${Math.floor(i / 3) * 27}" width="20" height="25" rx="3" fill="${x.p != null ? 'var(--orhideja)' : 'var(--linija)'}"/>`).join('')}</svg>`; }
 function mesecSablonKljuc() { return 'msSablon_' + ((podaci && podaci.salon && podaci.salon.kod) || 'demo'); }
 const mesecVideoDozvoljen = () => !pravo() || demoProfil() || !podaci.salon || !podaci.salon.paket || ['PREMIUM', 'TEST'].includes(String(podaci.salon.paket).toUpperCase());
 const MESEC_MAX_VIDEA = 2; // 2 po pripremi, 2 pripreme mesecno = 4 Reels-a u Premiumu
-const mesecBrojSlika = () => mesecSt && (mesecSt.sablon === 'slike9' || !mesecSt.ai) ? 9 : mesecSt && mesecSt.sablon === 'tekst' ? 0 : mesecSt && mesecSt.sablon === 'kolona' ? 6 : (mesecSt && mesecSt.neparne ? 5 : 4);
+const mesecBrojSlika = () => mesecSt && (mesecSt.sablon === 'slike9' || !mesecSt.ai) ? 9 : mesecSt && mesecSt.sablon === 'tekst' ? 3 : mesecSt && mesecSt.sablon === 'kolona' ? 6 : (mesecSt && mesecSt.neparne ? 5 : 4);
 const mesecSlotovi = () => Array.from({ length: mesecBrojSlika() }, (_, i) => i);
 function mesecNeparne() { // tip poslednje objave pre prvog slobodnog termina
   if (!pravo()) return false;
@@ -2596,7 +2594,9 @@ function mesecFotoPlan(n) {
   for (const t of MESEC_FOTO_OPSTE) { if (r.length >= n) break; r.push({ tekst: t, id: null }); }
   return r;
 }
-function mesecGrafikePlan(n) {
+const MESEC_TEME_REZERVA = ['Kako da izvučete najviše iz naše usluge', 'Šta da znate pre prve posete', 'Mit i istina u našem poslu', 'Mali detalj koji pravi veliku razliku'];
+function mesecGrafikePlan(n) { const r = mesecGrafikePlanOsnova(n); for (let i = 0; r.length < n; i++) r.push({ tekst: MESEC_TEME_REZERVA[i % MESEC_TEME_REZERVA.length], karusel: null, id: null }); return r; }
+function mesecGrafikePlanOsnova(n) {
   if (mesecSt.pr) return mesecTemeGrafika().slice(0, n).map(t => ({ tekst: t, karusel: null, id: null }));
   const r = mesecIdeje().graf.slice(0, n).map(x => ({ tekst: mesecTekstIdeje(x), karusel: x.format === 'karusel' ? true : x.format === 'kartica' ? false : null, id: x.id }));
   const vec = new Set(mesecIdeje().graf.map(x => x.tema));
@@ -2629,8 +2629,8 @@ async function mesecPravo() {
   const terminZa = x => st.termini[red.findIndex(y => (x.s != null ? y.s === x.s : y.p === x.p))];
   const N = mesecBrojSlika(), saVideom = mesecSlotovi().filter(k => st.videi[k]), moje = mesecMoje();
   const tekstRed = mesecRed(), brGraf = mesecBrojGrafika();
-  const grafPlan = st.sablon === 'tekst' ? mesecTekstPlan(tekstRed) : mesecGrafikePlan(brGraf);
-  st.imaKarusel = grafPlan.some(g => g.karusel === true || (g.karusel == null && st.karusel));
+  const grafPlan = mesecGrafikePlan(brGraf);
+  st.imaKarusel = brGraf > 0;
   const koraci = [saVideom.length ? 'Slanje videa u punom kvalitetu' : 'Priprema slika', 'Slanje na server', 'Raspored u vašim terminima'];
   m.innerHTML = `<div class="ms-in">${mesecVrh(false)}<h2>Pripremam vaš mesec</h2><p class="ms-pod">${saVideom.length ? 'Ostavite aplikaciju otvorenom dok se video ne pošalje, posle možete da je zatvorite.' : 'Posle slanja možete da zatvorite aplikaciju.'}</p><ol class="ms-koraci">${koraci.map(k => `<li><b></b><span>${esc(k)}</span><span class="ms-brojac"></span></li>`).join('')}</ol></div>`;
   document.getElementById('msX').onclick = mesecZatvori;
@@ -2659,7 +2659,7 @@ async function mesecPravo() {
   const b64 = u => String(u || '').split(',')[1];
   const slikaZaP = k => { const i = tekstRed.findIndex(y => y.p === k); return moje && i > -1 && st.slike[i] ? [b64(st.slike[i])] : null; };
   const slikaZaS = k => moje ? st.slike[tekstRed.findIndex(y => y.s === k)] : st.slike[k];
-  for (let k = 0; k < brGraf; k++) { const t = terminZa({ p: k }), g = grafPlan[k], kar = st.sablon === 'tekst' ? g.karusel : g.karusel == null ? st.karusel : g.karusel; if (g.id) ideje.push(g.id); const z = { akcija: 'grafika', karusel: kar, sredina: st.sablon === 'tekst' && !!g.sredina, napomena: (kar ? UVOD_K : UVOD_C) + g.tekst, termin_za: t ? t.kljuc : '' }; const sl = slikaZaP(k); if (sl) z.slike = sl; zadaci.push(z); }
+  for (let k = 0; k < brGraf; k++) { const t = terminZa({ p: k }), g = grafPlan[k], kar = true; if (g.id) ideje.push(g.id); const z = { akcija: 'grafika', karusel: kar, sredina: false, napomena: (kar ? UVOD_K : UVOD_C) + g.tekst, termin_za: t ? t.kljuc : '' }; const sl = slikaZaP(k); if (sl) z.slike = sl; zadaci.push(z); }
   const brSlika = 9 - brGraf;
   for (let k = 0; k < brSlika; k++) { const t = terminZa({ s: k }), tk = t ? t.kljuc : '';
     if (!moje && st.videi[k]) zadaci.push({ akcija: 'reels', napomena: '', video_url: videoUrl[k], kadar: b64(st.slike[k]), termin_za: tk });
